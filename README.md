@@ -247,3 +247,49 @@ resources/views/
 - Les réponses aux questions théoriques sont à rédiger directement dans ce fichier `README.md`, sous chaque question.
 
 **Bonne évaluation !**
+
+---
+
+## Reponses aux questions theoriques
+
+### Question 1
+
+1. On peut passer plusieurs variables a une vue avec `compact()` : `return view('public.index', compact('articles', 'categories', 'postsCount'));`.
+2. Dans Blade, on affiche une variable avec `{{ $variable }}`. Les doubles accolades echappent automatiquement le HTML et protegent contre les failles XSS.
+3. `@foreach` permet de parcourir une collection. Exemple : `@foreach($articles as $article) <h2>{{ $article->title }}</h2> @endforeach`.
+
+### Question 2
+
+1. `Post::all()` recupere tous les articles. `Post::limit(10)->orderByDesc('id')->get()` ne recupere que les 10 derniers.
+2. On compte les enregistrements avec `Model::count()`, par exemple `Post::count()`.
+3. `@forelse` fonctionne comme `@foreach`, mais ajoute un bloc `@empty` utile si la collection est vide.
+
+### Question 3
+
+1. Dans `Category`, on definit `public function posts() { return $this->hasMany(Post::class); }`.
+2. `$category->posts->count()` compte une collection deja chargee, tandis que `$category->posts()->count()` execute une requete SQL de comptage.
+3. Le chargement eager avec `with()` charge les relations en avance pour eviter le probleme N+1.
+
+### Question 4
+
+1. Le modele `User` se trouve dans `app/Models/User.php`. Par defaut il contient notamment `name`, `email`, `password`, les champs de verification email et les timestamps.
+2. On affiche conditionnellement avec `@if`, par exemple `@if($users->isNotEmpty()) ... @endif`.
+3. `@empty` est utilise avec `@forelse` pour afficher un contenu quand la collection ne contient aucun element.
+
+### Question 5
+
+1. Les 7 derniers articles se recuperent avec `Post::limit(7)->orderByDesc('id')->get()`.
+2. On accede a une colonne avec la syntaxe objet : `{{ $article->title }}`.
+3. `$article->created_at` est un timestamp Eloquent. On peut l'afficher avec `{{ $article->created_at->format('d/m/Y') }}`.
+
+### Question 6
+
+1. On recupere les articles avec leur categorie avec `Post::with('category')->orderByDesc('id')->limit(10)->get()`.
+2. Si la relation `belongsTo` existe, on affiche le nom avec `{{ $article->category->name }}` ou `{{ $article->category?->name }}`.
+3. Un accesseur `get...Attribute` permet de creer ou formater un attribut automatiquement.
+
+### Question 7
+
+1. Dans `Comment`, on definit `public function post() { return $this->belongsTo(Post::class); }`.
+2. Dans Blade, on affiche le titre avec `{{ $comment->post->title }}` ou `{{ $comment->post?->title }}`.
+3. Pour recuperer tous les enregistrements sans condition, on utilise `Model::all()`.

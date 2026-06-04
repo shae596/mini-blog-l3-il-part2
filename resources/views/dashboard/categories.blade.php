@@ -1,128 +1,72 @@
-{{--
-    EXERCICE — Questions 3, 6 & 7 : Gestion des catégories (route dashboard.categories)
---}}
 @extends('dashboard')
 
-@section('title', 'Catégories — Dashboard')
-@section('page_title', 'Catégories')
+@section('title', 'Categories - Dashboard')
+@section('page_title', 'Categories')
 
 @section('content')
-<div class="grid-layout">
+    <div class="grid-layout">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Toutes les categories ({{ $categories->count() }})</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom</th>
+                        <th>Slug</th>
+                        <th>Articles</th>
+                        <th>Creee le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($categories as $category)
+                        <tr>
+                            <td class="text-muted">{{ $category->id }}</td>
+                            <td><strong>{{ $category->name }}</strong></td>
+                            <td class="text-muted">{{ $category->slug }}</td>
+                            <td><span class="cat-count">{{ $category->posts_count }} articles</span></td>
+                            <td class="text-muted">{{ $category->created_at?->format('d/m/Y') }}</td>
+                            <td>
+                                <div class="actions">
+                                    <button class="btn btn-edit" onclick="openEditCat('{{ addslashes($category->name) }}','{{ addslashes($category->slug) }}')">Editer</button>
+                                    <button class="btn btn-danger">Suppr.</button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6">Aucune categorie disponible.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                <!-- LISTE -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">Toutes les catégories (5)</div>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Nom</th>
-                                <th>Slug</th>
-                                <th>Articles</th>
-                                <th>Créée le</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="text-muted">1</td>
-                                <td><strong>Vitae</strong></td>
-                                <td class="text-muted">vitae</td>
-                                <td><span class="cat-count">10 articles</span></td>
-                                <td class="text-muted">17 avr. 2026</td>
-                                <td>
-                                    <div class="actions"><button class="btn btn-edit"
-                                            onclick="openEditCat('Vitae','vitae')">Éditer</button><button
-                                            class="btn btn-danger">Suppr.</button></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">2</td>
-                                <td><strong>Dignissimos</strong></td>
-                                <td class="text-muted">dignissimos</td>
-                                <td><span class="cat-count">10 articles</span></td>
-                                <td class="text-muted">17 avr. 2026</td>
-                                <td>
-                                    <div class="actions"><button class="btn btn-edit"
-                                            onclick="openEditCat('Dignissimos','dignissimos')">Éditer</button><button
-                                            class="btn btn-danger">Suppr.</button></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">3</td>
-                                <td><strong>Optio</strong></td>
-                                <td class="text-muted">optio</td>
-                                <td><span class="cat-count">10 articles</span></td>
-                                <td class="text-muted">17 avr. 2026</td>
-                                <td>
-                                    <div class="actions"><button class="btn btn-edit"
-                                            onclick="openEditCat('Optio','optio')">Éditer</button><button
-                                            class="btn btn-danger">Suppr.</button></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">4</td>
-                                <td><strong>Aperiam</strong></td>
-                                <td class="text-muted">aperiam</td>
-                                <td><span class="cat-count">10 articles</span></td>
-                                <td class="text-muted">17 avr. 2026</td>
-                                <td>
-                                    <div class="actions"><button class="btn btn-edit"
-                                            onclick="openEditCat('Aperiam','aperiam')">Éditer</button><button
-                                            class="btn btn-danger">Suppr.</button></div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-muted">5</td>
-                                <td><strong>Tenetur</strong></td>
-                                <td class="text-muted">tenetur</td>
-                                <td><span class="cat-count">10 articles</span></td>
-                                <td class="text-muted">17 avr. 2026</td>
-                                <td>
-                                    <div class="actions"><button class="btn btn-edit"
-                                            onclick="openEditCat('Tenetur','tenetur')">Éditer</button><button
-                                            class="btn btn-danger">Suppr.</button></div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Nouvelle categorie</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    <label class="form-label">Nom <span class="required">*</span></label>
+                    <input type="text" class="form-control" name="name" placeholder="Nom de la categorie" required>
                 </div>
-
-                <!-- CREATE FORM -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">Nouvelle catégorie</div>
-                    </div>
-                    <div class="panel-body">
-                        <div class="form-group">
-                            <label class="form-label">Nom <span class="required">*</span></label>
-                            <input type="text" class="form-control" name="name" placeholder="Nom de la catégorie"
-                                required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Slug</label>
-                            <input type="text" class="form-control" name="slug"
-                                placeholder="slug-de-la-categorie">
-                            <div class="form-hint" style="margin-top:0.3rem">Généré automatiquement depuis le nom si
-                                laissé vide.</div>
-                        </div>
-                        <button class="btn btn-primary" style="width:100%;margin-top:0.5rem">Créer la
-                            catégorie</button>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">Slug</label>
+                    <input type="text" class="form-control" name="slug" placeholder="slug-de-la-categorie">
                 </div>
+                <button class="btn btn-primary" style="width:100%;margin-top:0.5rem">Creer la categorie</button>
             </div>
         </div>
     </div>
 
-    <!-- EDIT MODAL -->
     <div class="modal-overlay" id="editModal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title">Modifier la catégorie</div>
-                <button class="modal-close"
-                    onclick="document.getElementById('editModal').classList.remove('open')">✕</button>
+                <div class="modal-title">Modifier la categorie</div>
+                <button class="modal-close" onclick="document.getElementById('editModal').classList.remove('open')">x</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -134,11 +78,6 @@
                     <input type="text" class="form-control" id="edit-slug">
                 </div>
             </div>
-            <div class="modal-footer">
-                <button class="btn btn-ghost"
-                    onclick="document.getElementById('editModal').classList.remove('open')">Annuler</button>
-                <button class="btn btn-primary">Sauvegarder</button>
-            </div>
         </div>
     </div>
 
@@ -148,10 +87,5 @@
             document.getElementById('edit-slug').value = slug;
             document.getElementById('editModal').classList.add('open');
         }
-        document.querySelectorAll('.modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', e => {
-                if (e.target === overlay) overlay.classList.remove('open');
-            });
-        });
     </script>
 @endsection
